@@ -26,7 +26,12 @@
      - `models/cat_or_bun_scratch_model.pkl` (Custom Scratch CNN)
    - Updated Section 12 to load both `.pkl` bundles independently via `load_learner()` and render a 3-panel comparison (`Input Image | Pretrained ResNet | Custom Scratch CNN`) as an immediate serialization sanity check.
 
-4. **Documentation Sync**:
+4. **Colab Runtime & Image Acquisition Fixes**:
+   - Silenced the Python 3.13 `jupyter_client/session.py` `datetime.utcnow()` `DeprecationWarning` spam in Cell 2 using a targeted `warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"jupyter_client\\.session")`.
+   - Switched primary `search_images()` in Cell 4 from Bing scraping to the **Wikimedia Commons API** (`commons.wikimedia.org/w/api.php`, filtering `image/jpeg` / `image/png` and `width >= 300, height >= 300`), keeping Bing and DuckDuckGo (`ddgs` / `duckduckgo_search`) as fallbacks.
+   - Updated `category_queries` in Cell 6 for cleaner Commons/search matching and added a post-download size/dimension filter in Cell 8 (`< 8 KB` or `< 128×128 px`) to prune hotlink-blocked placeholder banners.
+
+5. **Documentation Sync**:
    - Updated [`README.md`](../README.md) (in Ukrainian) to document Section 10c and `models/cat_or_bun_scratch_model.pkl`.
 
 ---
@@ -37,7 +42,9 @@
 |---|---|---|---|
 | 1 | Risk of `AttributeError` when loading `cat_or_bun_scratch_model.pkl` in `cat_or_bun_tester.ipynb` | Pickling a custom `class ScratchCNN(nn.Module)` defined in `__main__` binds the `.pkl` file to `__main__.ScratchCNN`. | Built the scratch CNN via `build_scratch_cnn()` returning a pure `torch.nn.Sequential` of standard PyTorch layers, eliminating custom `__main__` class dependencies. |
 | 2 | Ordering dependency with noisy-image cleaning | Training the scratch CNN before Section 10b would train it on uncleaned web scrapes rather than the cleaned dataset. | Placed Section 10c immediately *after* Section 10b so `learn_scratch` uses the rebuilt/cleaned `dls`. |
-| 3 | **Environment**: Sandbox Python lacks FastAI / PyTorch runtime (`katzen` mamba environment) | Same sandbox limitation as Session 5; live notebook execution could not be run directly by the agent. | Validated JSON structure and Python AST across all 15 code cells in `cat_or_bun_classifier.ipynb`; user will execute the notebook in their `katzen` / Colab environment. |
+| 3 | **Colab Python 3.13**: `DeprecationWarning: datetime.datetime.utcnow() is deprecated` printed 1000+ times from `jupyter_client/session.py:203` | Colab's Python 3.13 runtime emits `utcnow()` deprecation warnings on every `jupyter_client` IOPub message. | Added targeted `warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"jupyter_client\\.session")` in Cell 2. |
+| 4 | **Colab Scraping**: Bing `images/async` returned empty responses and scraped URLs produced random text/off-topic placeholder banners | Datacenter IPs (Google Colab) are rate-limited/CAPTCHA-blocked by Bing/DuckDuckGo, and third-party sites return hotlink-blocked text banners that pass `verify_images()`. | Replaced primary `search_images()` with Wikimedia Commons API (`image/jpeg`/`image/png`, `>=300×300`), kept Bing/DDGS fallbacks, and added `< 8 KB` / `< 128 px` pruning in Cell 8. |
+| 5 | **Environment**: Sandbox Python lacks FastAI / PyTorch runtime (`katzen` mamba environment) | Same sandbox limitation as Session 5; live notebook execution could not be run directly by the agent. | Validated JSON structure and Python AST across all 15 code cells in `cat_or_bun_classifier.ipynb`; user will execute the notebook in their `katzen` / Colab environment. |
 
 ---
 
