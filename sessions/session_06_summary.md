@@ -2,7 +2,7 @@
 
 **Date**: November 29, 2026  
 **Project**: *Katzen oder Brötchen* (Coursework Image Classifier)  
-**Notebooks**: [`cat_or_bun_classifier.ipynb`](../cat_or_bun_classifier.ipynb)  
+**Notebooks**: [`cat_or_bun_classifier.ipynb`](../cat_or_bun_classifier.ipynb), [`cat_or_bun_downloader.ipynb`](../cat_or_bun_downloader.ipynb)  
 **Documentation**: [`README.md`](../README.md)
 
 ---
@@ -30,8 +30,13 @@
    - Silenced the Python 3.13 `jupyter_client/session.py` `datetime.utcnow()` `DeprecationWarning` spam in Cell 2 using a targeted `warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"jupyter_client\\.session")`.
    - Switched primary `search_images()` in Cell 4 from Bing scraping to the **Wikimedia Commons API** (`commons.wikimedia.org/w/api.php`, filtering `image/jpeg` / `image/png` and `width >= 300, height >= 300`), keeping Bing and DuckDuckGo (`ddgs` / `duckduckgo_search`) as fallbacks.
    - Updated `category_queries` in Cell 6 for cleaner Commons/search matching and added a post-download size/dimension filter in Cell 8 (`< 8 KB` or `< 128×128 px`) to prune hotlink-blocked placeholder banners.
+   - Added an optional **Google Drive Dataset Sync** in Cell 6 (`USE_GOOGLE_DRIVE = True`): when running on Colab, mounts Drive and extracts/copies `MyDrive/katzen-oder-broetchen/data/cats_and_buns.zip` (or `cats_and_buns/`) onto local Colab disk before falling back to web search.
 
-5. **Documentation Sync**:
+6. **Dedicated Local Downloader Notebook ([`cat_or_bun_downloader.ipynb`](../cat_or_bun_downloader.ipynb))**:
+   - Created a standalone local data-acquisition notebook (13 cells, 6 code cells) combining **Bing async**, **DuckDuckGo (`ddgs`/`duckduckgo_search`)**, **`bing-image-downloader`**, and **Wikimedia Commons** with `verify_images()`, `< 8 KB` / `< 128 px` filtering, SHA-256 deduplication, visual grid inspection, and `data/cats_and_buns.zip` export for Google Drive.
+   - Reassigned `croissant` from `other` to `bun` (and replaced `other` with `coffee mug`) in both [`cat_or_bun_downloader.ipynb`](../cat_or_bun_downloader.ipynb) and [`cat_or_bun_classifier.ipynb`](../cat_or_bun_classifier.ipynb), adding a non-destructive `RUN_ADDITIVE_CROISSANTS = True` pass in the downloader to move matching croissant URL hashes from `other/` to `bun/` and download new croissants without touching existing images.
+
+7. **Documentation Sync**:
    - Updated [`README.md`](../README.md) (in Ukrainian) to document Section 10c and `models/cat_or_bun_scratch_model.pkl`.
 
 ---
@@ -44,7 +49,9 @@
 | 2 | Ordering dependency with noisy-image cleaning | Training the scratch CNN before Section 10b would train it on uncleaned web scrapes rather than the cleaned dataset. | Placed Section 10c immediately *after* Section 10b so `learn_scratch` uses the rebuilt/cleaned `dls`. |
 | 3 | **Colab Python 3.13**: `DeprecationWarning: datetime.datetime.utcnow() is deprecated` printed 1000+ times from `jupyter_client/session.py:203` | Colab's Python 3.13 runtime emits `utcnow()` deprecation warnings on every `jupyter_client` IOPub message. | Added targeted `warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"jupyter_client\\.session")` in Cell 2. |
 | 4 | **Colab Scraping**: Bing `images/async` returned empty responses and scraped URLs produced random text/off-topic placeholder banners | Datacenter IPs (Google Colab) are rate-limited/CAPTCHA-blocked by Bing/DuckDuckGo, and third-party sites return hotlink-blocked text banners that pass `verify_images()`. | Replaced primary `search_images()` with Wikimedia Commons API (`image/jpeg`/`image/png`, `>=300×300`), kept Bing/DDGS fallbacks, and added `< 8 KB` / `< 128 px` pruning in Cell 8. |
-| 5 | **Environment**: Sandbox Python lacks FastAI / PyTorch runtime (`katzen` mamba environment) | Same sandbox limitation as Session 5; live notebook execution could not be run directly by the agent. | Validated JSON structure and Python AST across all 15 code cells in `cat_or_bun_classifier.ipynb`; user will execute the notebook in their `katzen` / Colab environment. |
+| 5 | **Wikimedia Download Drops**: 30 URLs found per query, but only 13 total files saved (`4 cat`, `3 bun`, `6 other`) | `fastai.vision.utils.download_images()` fires parallel requests with a generic Python `User-Agent`, triggering HTTP `403`/`429` blocks on `upload.wikimedia.org` for full-resolution originals. | Requested `iiurlwidth=640` (`thumburl`) in `_search_wikimedia_commons()` and replaced `download_images()` with `download_urls_politely()` using `COMMONS_HEADERS` (`User-Agent`) and `0.1s` pacing. |
+| 6 | **Scope / Class Change**: Croissants originally placed in `other/` needed to be treated as `bun` without wiping already downloaded images | `bun/` already exceeded `TARGET_PER_CAT = 140`, so changing `CATEGORY_QUERIES` alone would skip `bun/` and leave croissants in `other/`. | Reassigned `croissant` to `bun` (replaced `other` with `coffee mug`) and added non-destructive `RUN_ADDITIVE_CROISSANTS = True` to move matching croissant hashes `other/ -> bun/` and download new croissants. |
+| 7 | **Environment**: Sandbox Python lacks FastAI / PyTorch runtime (`katzen` mamba environment) | Same sandbox limitation as Session 5; live notebook execution could not be run directly by the agent. | Validated JSON structure and Python AST across all code cells in both notebooks; user ran `cat_or_bun_downloader.ipynb` locally to build `data/cats_and_buns.zip`. |
 
 ---
 
@@ -52,19 +59,24 @@
 
 - **Files Modified / Created**:
   - [`cat_or_bun_classifier.ipynb`](../cat_or_bun_classifier.ipynb) (30 cells total, 15 code cells).
+  - [`cat_or_bun_downloader.ipynb`](../cat_or_bun_downloader.ipynb) (13 cells total, 6 code cells).
   - [`README.md`](../README.md) (updated project structure and `models/` description).
   - [`sessions/session_06_summary.md`](session_06_summary.md).
-- **Verified**:
+- **Verified & Generated**:
   - `cat_or_bun_classifier.ipynb`: JSON and Python AST validated across all 15 code cells via `python3` in sandbox.
-  - Live training & export of `models/cat_or_bun_scratch_model.pkl`: **Pending user execution** in `katzen` / Colab.
+  - `cat_or_bun_downloader.ipynb`: JSON and Python AST validated across all 6 code cells via `python3` in sandbox; executed locally by user to produce **514** images (`191 bun`, `150 cat`, `173 other`) and `data/cats_and_buns.zip` (**197 MB**).
+  - Live training & export of `models/cat_or_bun_scratch_model.pkl` + updated `models/cat_or_bun_multilabel_model.pkl`: **Pending Session 7 execution** on Colab / `katzen`.
 
 ---
 
-## 4. Next Steps / Open Issues
+## 4. Next Steps / Open Issues (Session 7 Handoff)
 
-1. **Execute [`cat_or_bun_classifier.ipynb`](../cat_or_bun_classifier.ipynb)**:
-   - Run the notebook (including Section 10b cleaning if desired, Section 10c scratch CNN training, and Section 11 dual export) to generate both `models/cat_or_bun_multilabel_model.pkl` and `models/cat_or_bun_scratch_model.pkl`.
-2. **Integrate into [`cat_or_bun_tester.ipynb`](../cat_or_bun_tester.ipynb)**:
-   - Add `Custom Scratch CNN (No ResNet)` (`models/cat_or_bun_scratch_model.pkl`) to `MODEL_SPECS` in [`cat_or_bun_tester.ipynb`](../cat_or_bun_tester.ipynb) so all models can be compared side-by-side on `testing_images/` and user uploads.
-3. **Report & Presentation Material**:
-   - Capture the Section 10c validation comparison chart (ResNet vs. Scratch CNN) and `cat_or_bun_tester.ipynb` outputs for the final coursework report and presentation.
+1. **Git Push & Google Drive Upload (Prep for Colab)**:
+   - Commit and push `cat_or_bun_classifier.ipynb`, `cat_or_bun_downloader.ipynb`, `README.md`, and `sessions/session_06_summary.md` to `origin main` (with outputs stripped if desired).
+   - Upload `data/cats_and_buns.zip` (197 MB) to Google Drive at `MyDrive/katzen-oder-broetchen/data/cats_and_buns.zip`.
+2. **Execute [`cat_or_bun_classifier.ipynb`](../cat_or_bun_classifier.ipynb) on Colab**:
+   - Open from GitHub in Colab, approve Google Drive mount, run Section 10b cleaning (if needed), Section 10c (`Custom Scratch CNN` vs. `Pretrained ResNet`), and Section 11 dual export, then download `models/cat_or_bun_multilabel_model.pkl` and `models/cat_or_bun_scratch_model.pkl` into local `models/`.
+3. **Integrate into [`cat_or_bun_tester.ipynb`](../cat_or_bun_tester.ipynb)**:
+   - Add `Custom Scratch CNN (No ResNet)` (`models/cat_or_bun_scratch_model.pkl`) to `MODEL_SPECS` in [`cat_or_bun_tester.ipynb`](../cat_or_bun_tester.ipynb) for 3-way side-by-side comparison (`Baseline Softmax` vs. `Multi-Label ResNet` vs. `Custom Scratch CNN`).
+4. **Report & Presentation Material**:
+   - Capture Section 10c validation comparison charts and `cat_or_bun_tester.ipynb` outputs for the final coursework report and presentation.
