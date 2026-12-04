@@ -17,6 +17,7 @@
 - 📓 [`cat_or_bun_classifier.ipynb`](cat_or_bun_classifier.ipynb): Основний навчальний Jupyter Notebook для **Google Colab**: завантаження підготовленого датасету з Google Drive, Presizing-аугментація, тонке налаштування `ResNet-34`, перевірка навчання через матриці помилок (`Confusion Matrices`), порівняльний експеримент із власною згортковою мережею з нуля (`Custom Scratch CNN`) та експорт обох моделей.
 - 📥 [`cat_or_bun_downloader.ipynb`](cat_or_bun_downloader.ipynb): Окремий локальний ноутбук для збору датасету (Bing, DuckDuckGo, `bing-image-downloader`, Wikimedia Commons), фільтрації пошкоджених/дубльованих фото та пакування `data/cats_and_buns.zip` для Google Drive / Colab.
 - 🧪 [`cat_or_bun_tester.ipynb`](cat_or_bun_tester.ipynb): Інтерактивний ноутбук для порівняльного тестування двох моделей (`models/cat_or_bun_multilabel_model.pkl` — переднавчений `ResNet-34` та `models/cat_or_bun_scratch_model.pkl` — власна `Custom Scratch CNN` без переднавчання): вибір зображень через інтерактивний файловий браузер, drag-and-drop віджет завантаження з комп'ютера та пліч-о-пліч візуалізація незалежних Sigmoid-ймовірностей з порогом `50%`.
+- 🌐 [`app.py`](app.py): Локальний веб-застосунок на Gradio з німецькомовним інтерфейсом для швидкого порівняння обох моделей (`Pretrained ResNet-34` та `Custom Scratch CNN`) на одному зображенні (підготовлений для подальшого деплою на Hugging Face Spaces).
 - 📋 [`DESIGN.md`](DESIGN.md): Повний оновлений технічний дизайн-документ проекту.
 - 📦 [`requirements.txt`](requirements.txt): Залежності для локального віртуального середовища (із сумісністю `ipywidgets` та `bing-image-downloader`).
 - 📂 `data/cats_and_buns/`: Каталог із завантаженими зображеннями (`cat/`, `bun/` та негативні приклади `other/`), створюється автоматично.
@@ -49,3 +50,12 @@
 1. Завантажте підготовлений `data/cats_and_buns.zip` у Google Drive за шляхом `MyDrive/katzen-oder-broetchen/data/cats_and_buns.zip`.
 2. Відкрийте `cat_or_bun_classifier.ipynb` у Google Colab та увімкніть GPU (`Runtime -> Change runtime type -> T4 GPU`).
 3. Виконайте всі клітинки по порядку (`Runtime -> Run all`) і підтвердьте доступ до Google Drive.
+
+### Варіант 3: Локальний веб-інтерфейс Gradio (`app.py`)
+
+1. Переконайтеся, що обидві навчені моделі знаходяться у `models/` (`cat_or_bun_multilabel_model.pkl` та `cat_or_bun_scratch_model.pkl`).
+2. Запустіть веб-застосунок у середовищі з встановленими залежностями з `requirements.txt`:
+   ```bash
+   python app.py
+   ```
+3. Відкрийте локальну адресу (зазвичай `http://127.0.0.1:7860`) у браузері для тестування зображень та прикладів із `testing_images/`.
