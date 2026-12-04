@@ -4,6 +4,7 @@ Compares Pretrained ResNet-34 vs. Custom Scratch CNN side-by-side using
 independent Sigmoid probabilities (MultiCategoryBlock) and German UI labels.
 """
 
+import os
 from pathlib import Path
 import sys
 import warnings
@@ -145,4 +146,9 @@ with gr.Blocks(title="Katzen oder Brötchen — Modellvergleich") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch(theme=gr.themes.Default(primary_hue="purple"))
+    port = os.environ.get("PORT")
+    launch_kwargs = {"theme": gr.themes.Default(primary_hue="purple")}
+    if port is not None:
+        launch_kwargs["server_name"] = "0.0.0.0"
+        launch_kwargs["server_port"] = int(port)
+    demo.launch(**launch_kwargs)

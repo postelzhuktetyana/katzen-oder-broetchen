@@ -1,0 +1,20 @@
+# Explicit ignore list for `gcloud run deploy --source .`
+# Unlike .gitignore, this intentionally ALLOWS models/*.pkl and testing_images/ to be uploaded to Cloud Build.
+
+.git/
+.gitignore
+data/
+.venv/
+venv/
+env/
+andre_env/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+*.ipynb
+sessions/
+*.md
+.DS_Store
+Thumbs.db

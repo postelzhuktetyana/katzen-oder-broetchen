@@ -1,0 +1,7 @@
+# Slim runtime dependencies for the Gradio demo container (CPU-only torch installed in Dockerfile)
+fastai>=2.8.12
+numpy>=2.0.0
+plum-dispatch==2.9.0
+pillow>=9.0.0
+gradio>=4.0.0
+fastapi>=0.115.2,<0.142.0
