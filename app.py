@@ -105,16 +105,11 @@ def reset_ui():
 
 
 with gr.Blocks(title="Katzen oder Brötchen — Modellvergleich") as demo:
-    gr.Markdown(
-        "# Katzen oder Brötchen — Modellvergleich\n"
-        "Direkter Vergleich zwischen **Transfer Learning (Pretrained ResNet-34)** und "
-        "**Training von Grund auf (Custom Scratch CNN)**. Beide Modelle nutzen unabhängige "
-        "Sigmoid-Wahrscheinlichkeiten (50 %-Schwelle), sodass auch *Beides* oder *Keines von beiden* möglich ist."
-    )
+    gr.Markdown("# Katzen oder Brötchen — Modellvergleich")
 
     with gr.Row():
         with gr.Column(scale=1):
-            img_input = gr.Image(type="pil", label="Bild hochladen")
+            img_input = gr.Image(type="pil", sources=["upload"], label="Bild hochladen")
             with gr.Row():
                 analyze_btn = gr.Button("Analysieren", variant="primary")
                 clear_btn = gr.Button("Zurücksetzen")
@@ -150,4 +145,4 @@ with gr.Blocks(title="Katzen oder Brötchen — Modellvergleich") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(theme=gr.themes.Default(primary_hue="purple"))
